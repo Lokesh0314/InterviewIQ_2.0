@@ -37,19 +37,20 @@ export default function Sidebar() {
   ];
 
   return (
-    <aside className="w-64 fixed left-0 top-0 h-screen border-r border-border bg-background/50 backdrop-blur-xl z-40 pt-6 pb-6 flex flex-col justify-between">
+    <aside className="w-64 fixed left-0 top-0 h-screen border-r border-[#7C3AED]/15 bg-[#080B14]/90 backdrop-blur-2xl z-40 pt-6 pb-6 flex flex-col justify-between shadow-2xl">
       <div>
         {/* Sidebar Logo */}
-        <div className="px-6 pb-5 flex items-center gap-2.5 border-b border-border/40 mb-6">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-accent to-highlight flex items-center justify-center text-white shadow-lg shadow-accent/15">
+        <div className="px-6 pb-5 flex items-center gap-3 border-b border-white/[0.06] mb-6">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#7C3AED] to-[#06B6D4] flex items-center justify-center text-white shadow-md shadow-[#7C3AED]/25">
             <Bot size={20} />
           </div>
-          <span className="text-lg font-display font-bold tracking-tight text-white">Interview<span className="text-accent">IQ</span></span>
+          <span className="text-lg font-display font-bold tracking-tight text-[#F8FAFC]">
+            Interview<span className="text-gradient">IQ</span>
+          </span>
         </div>
 
-        <div className="px-4 space-y-1">
+        <div className="px-4 space-y-1.5">
           {links.map((link) => {
-            // Highlight active if pathname matches exactly or is a subpath (excluding index /dashboard)
             const isActive = link.path === '/dashboard' 
               ? location.pathname === '/dashboard'
               : location.pathname.startsWith(link.path);
@@ -58,21 +59,31 @@ export default function Sidebar() {
               <Link
                 key={link.name}
                 to={link.path}
-                className="relative block"
+                className="relative block group"
               >
                 {isActive && (
                   <motion.div
                     layoutId="sidebar-active"
-                    className="absolute inset-0 bg-accent/10 border border-accent/20 rounded-xl"
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                    className="absolute inset-0 bg-[#7C3AED]/15 border border-[#7C3AED]/35 rounded-xl shadow-lg shadow-[#7C3AED]/10"
+                    transition={{ type: "spring", stiffness: 350, damping: 30 }}
                   />
                 )}
                 <div className={cn(
-                  "relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all font-medium text-sm z-10",
-                  isActive ? "text-accent font-bold" : "text-muted hover:text-white hover:bg-white/5"
+                  "relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-200 font-semibold text-sm z-10",
+                  isActive 
+                    ? "text-[#F8FAFC]" 
+                    : "text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/[0.04]"
                 )}>
-                  {link.icon}
+                  <span className={cn(
+                    "transition-colors duration-200",
+                    isActive ? "text-[#06B6D4]" : "text-[#94A3B8] group-hover:text-[#F8FAFC]"
+                  )}>
+                    {link.icon}
+                  </span>
                   {link.name}
+                  {isActive && (
+                    <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#06B6D4] shadow-[0_0_8px_#06B6D4]" />
+                  )}
                 </div>
               </Link>
             );
@@ -83,39 +94,40 @@ export default function Sidebar() {
       <div className="px-4 mt-auto space-y-4">
         {/* User profile card in sidebar */}
         {user && (
-          <div 
+          <motion.div 
+            whileHover={{ scale: 1.02 }}
             onClick={() => navigate('/dashboard/profile')}
-            className="flex items-center gap-3 p-2 rounded-xl bg-white/[0.02] border border-white/[0.04] hover:bg-white/5 hover:border-white/10 transition-all cursor-pointer group"
+            className="flex items-center gap-3 p-2.5 rounded-xl bg-[#111827] border border-white/10 hover:border-[#06B6D4]/40 transition-all cursor-pointer group shadow-lg"
           >
             {user.photoURL ? (
-              <img src={user.photoURL} alt={user.name} className="w-9 h-9 rounded-lg bg-secondary shrink-0 border border-white/5" />
+              <img src={user.photoURL} alt={user.name} className="w-9 h-9 rounded-lg bg-[#080B14] shrink-0 border border-white/10" />
             ) : (
-              <div className="w-9 h-9 rounded-lg bg-accent flex items-center justify-center text-white shrink-0 font-bold text-sm">
+              <div className="w-9 h-9 rounded-lg bg-[#7C3AED] flex items-center justify-center text-white shrink-0 font-bold text-sm shadow-md">
                 {user.name.charAt(0)}
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-white/90 truncate group-hover:text-accent transition-colors">{user.name}</p>
-              <p className="text-[10px] text-muted truncate">{user.email}</p>
+              <p className="text-xs font-bold text-[#F8FAFC] truncate group-hover:text-[#06B6D4] transition-colors">{user.name}</p>
+              <p className="text-[10px] text-[#94A3B8] truncate">{user.email}</p>
             </div>
-          </div>
+          </motion.div>
         )}
 
         <div className="space-y-1">
           <Link 
             to="/dashboard/settings" 
             className={cn(
-              "flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all",
+              "flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all",
               location.pathname === '/dashboard/settings'
-                ? "text-accent font-bold bg-accent/10 border border-accent/20"
-                : "text-muted hover:text-white hover:bg-white/5"
+                ? "text-[#F8FAFC] bg-[#7C3AED]/15 border border-[#7C3AED]/30"
+                : "text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/5"
             )}
           >
-            <Settings size={18} /> Settings
+            <Settings size={18} className={location.pathname === '/dashboard/settings' ? "text-[#06B6D4]" : ""} /> Settings
           </Link>
           <button 
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-danger hover:bg-danger/10 transition-colors font-medium text-sm"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-danger hover:bg-danger/10 transition-all font-semibold text-sm cursor-pointer"
           >
             <LogOut size={18} /> Log out
           </button>
@@ -124,3 +136,4 @@ export default function Sidebar() {
     </aside>
   );
 }
+

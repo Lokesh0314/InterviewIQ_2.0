@@ -10,17 +10,30 @@ import {
 export interface FirebaseInterviewRecord {
   id?: string;
   userId: string;
-  date: string;
+  interviewId: string;
   role: string;
-  company: string;
-  type: string;
-  score: number;
+  company?: string;
+  interviewType: string;
+  difficulty: string;
+  date: string; // ISO 8601 string
   duration: string;
-  skills: { subject: string; score: number }[];
+  durationSeconds: number;
+  overallScore: number;
+  technicalScore: number;
+  communicationScore: number;
+  problemSolvingScore: number;
+  clarityScore: number;
+  questionsAsked: number;
+  questionsAnswered: number;
   strengths: string[];
   weaknesses: string[];
-  advice: string;
+  feedback: string;
   timestamp: string;
+  // Legacy aliases
+  score?: number;
+  type?: string;
+  advice?: string;
+  skills?: { subject: string; score: number }[];
 }
 
 // Save completed mock interview report
@@ -29,7 +42,7 @@ export const saveInterviewResult = async (userId: string, record: Omit<FirebaseI
     const docRef = await addDoc(collection(db, "interviews"), {
       userId,
       ...record,
-      timestamp: new Date().toISOString()
+      timestamp: record.date || new Date().toISOString()
     });
     return docRef.id;
   } catch (error) {
@@ -38,10 +51,10 @@ export const saveInterviewResult = async (userId: string, record: Omit<FirebaseI
   }
 };
 
-// Fetch user's previous mock sessions
+// Fetch user's previous mock sessions (User Isolated Query)
 export const fetchUserInterviews = async (userId: string) => {
   try {
-    // Simple query - no composite index needed (sort in JS)
+    if (!userId) return [];
     const q = query(
       collection(db, "interviews"), 
       where("userId", "==", userId)
@@ -51,11 +64,12 @@ export const fetchUserInterviews = async (userId: string) => {
     querySnapshot.forEach((doc) => {
       records.push({ id: doc.id, ...doc.data() } as FirebaseInterviewRecord);
     });
-    // Sort by timestamp descending in JS (avoids needing a Firestore composite index)
-    records.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+    
+    // Sort by timestamp descending in JS
+    records.sort((a, b) => (b.timestamp || b.date || '').localeCompare(a.timestamp || a.date || ''));
     return records;
   } catch (error) {
     console.error("Error fetching interviews from Firestore:", error);
-    throw error;
+    return [];
   }
 };

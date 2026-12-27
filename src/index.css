@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -7,25 +7,89 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: dark;
+    font-size: 15px;
   }
   body {
-    @apply bg-background text-white antialiased selection:bg-accent/30 selection:text-white font-sans;
-    color-scheme: dark;
+    background-color: #080B14;
+    color: #F8FAFC;
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    @apply antialiased;
+  }
+
+  ::selection {
+    background-color: rgba(124, 58, 237, 0.3);
+    color: #ffffff;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #080B14;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(124, 58, 237, 0.3);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(6, 182, 212, 0.5);
   }
 }
 
 @layer components {
   .glass-panel {
-    @apply bg-card/80 backdrop-blur-xl border border-border shadow-2xl;
+    background: rgba(17, 24, 39, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
   }
-  
+
+  .glass-card-glow {
+    background: rgba(17, 24, 39, 0.85);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(124, 58, 237, 0.2);
+    box-shadow: 0 10px 30px -10px rgba(124, 58, 237, 0.15);
+  }
+
+  .glass-card-glow:hover {
+    border-color: rgba(6, 182, 212, 0.4);
+    box-shadow: 0 15px 35px -10px rgba(6, 182, 212, 0.25);
+  }
+
   .aurora-bg {
-    background: linear-gradient(-45deg, #09090b, #111827, #1e1b4b, #09090b);
+    background: linear-gradient(-45deg, #080B14, #111827, #1e1b4b, #0c192c, #080B14);
     background-size: 400% 400%;
-    @apply animate-aurora;
+    animation: aurora 22s ease infinite;
   }
 
   .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-accent to-highlight;
+    background: linear-gradient(135deg, #7C3AED 0%, #06B6D4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .text-gradient-cyan {
+    background: linear-gradient(135deg, #06B6D4 0%, #38BDF8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .text-gradient-violet {
+    background: linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .glow-primary {
+    box-shadow: 0 0 30px rgba(124, 58, 237, 0.35);
+  }
+
+  .glow-secondary {
+    box-shadow: 0 0 30px rgba(6, 182, 212, 0.35);
   }
 }
+

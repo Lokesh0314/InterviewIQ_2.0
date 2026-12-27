@@ -7,7 +7,8 @@ import {
   Brain, 
   Send, 
   Bot,
-  User
+  User,
+  Sparkles
 } from 'lucide-react';
 
 interface ChatMessage {
@@ -20,7 +21,7 @@ const INITIAL_COACH_MESSAGES: ChatMessage[] = [
   {
     id: '1',
     sender: 'ai',
-    text: "Hello! I'm your AI Interview Coach. I've analyzed your recent System Design mock session (#9042-XJ).\n\nYour core scalability arguments were strong, but you need to practice hashing ring details and consistent database sharding configurations. Ask me anything about system design, STAR behavioral responses, or how to phrase database sharding trade-offs!"
+    text: "Hello! I'm your AI Interview Coach. I've analyzed your recent System Design mock session.\n\nYour core scalability arguments were strong, but you need to practice hashing ring details and consistent database sharding configurations. Ask me anything about system design, STAR behavioral responses, or how to phrase database sharding trade-offs!"
   }
 ];
 
@@ -31,7 +32,6 @@ export default function Coach() {
   const [isTyping, setIsTyping] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll chat to bottom
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
@@ -49,7 +49,6 @@ export default function Coach() {
     setInputValue('');
     setIsTyping(true);
 
-    // Simulate AI response
     setTimeout(() => {
       let responseText = "That's a very common question in technical interviews. Let me break down the response structure for you:\n\n";
       
@@ -72,58 +71,60 @@ export default function Coach() {
 
       setMessages(prev => [...prev, aiResponse]);
       setIsTyping(false);
-    }, 1500);
+    }, 1200);
   };
 
   return (
-    <div className="max-w-4xl mx-auto h-[calc(100vh-10rem)] flex flex-col">
+    <div className="max-w-4xl mx-auto h-[calc(100vh-10rem)] flex flex-col text-[#F8FAFC]">
       
       {/* Chat Container */}
-      <Card className="flex-1 flex flex-col p-0 overflow-hidden border-border/40 relative">
+      <Card className="flex-1 flex flex-col p-0 overflow-hidden bg-[#111827] border border-[#7C3AED]/25 relative shadow-2xl rounded-3xl">
         
         {/* Header */}
-        <div className="p-5 border-b border-border/50 bg-secondary/30 flex items-center justify-between">
+        <div className="p-5 border-b border-white/10 bg-[#080B14]/80 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-accent/15 border border-accent/20 flex items-center justify-center text-accent">
+            <div className="w-10 h-10 rounded-2xl bg-[#7C3AED]/20 border border-[#7C3AED]/40 flex items-center justify-center text-[#06B6D4] shadow-md">
               <Brain size={22} />
             </div>
             <div>
-              <h2 className="font-bold font-display text-base">AI Interview Coach</h2>
-              <p className="text-xs text-success flex items-center gap-1.5 mt-0.5">
-                <span className="w-1.5 h-1.5 bg-success rounded-full animate-pulse" /> Active Session
+              <h2 className="font-extrabold font-display text-base text-[#F8FAFC] flex items-center gap-2">
+                AI Interview Coach <Sparkles size={14} className="text-[#06B6D4] animate-pulse" />
+              </h2>
+              <p className="text-xs text-[#10B981] flex items-center gap-1.5 mt-0.5 font-semibold">
+                <span className="w-1.5 h-1.5 bg-[#10B981] rounded-full animate-ping" /> Active Assistant Session
               </p>
             </div>
           </div>
-          <span className="text-xs text-muted font-mono bg-white/5 px-2.5 py-1 rounded-full">Model: Gemini 3.5 Flash</span>
+          <span className="text-xs text-[#94A3B8] font-mono bg-[#080B14] px-3 py-1 rounded-full border border-white/10">Model: Gemini 3.5 Flash</span>
         </div>
 
         {/* Messages Area */}
-        <div className="flex-1 p-6 overflow-y-auto space-y-6 scrollbar-thin">
+        <div className="flex-1 p-6 overflow-y-auto space-y-6 scrollbar-thin bg-[#111827]">
           <AnimatePresence initial={false}>
             {messages.map((msg) => (
               <motion.div
                 key={msg.id}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 className={`flex gap-4 items-start ${msg.sender === 'user' ? 'justify-end' : ''}`}
               >
                 {msg.sender === 'ai' && (
-                  <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center text-white shrink-0 text-sm font-bold">
-                    <Bot size={16} />
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#7C3AED] to-[#06B6D4] flex items-center justify-center text-white shrink-0 shadow-md">
+                    <Bot size={18} />
                   </div>
                 )}
                 
-                <div className={`p-4 rounded-2xl max-w-[85%] text-sm leading-relaxed whitespace-pre-wrap ${
+                <div className={`p-4.5 rounded-2xl max-w-[85%] text-sm leading-relaxed whitespace-pre-wrap ${
                   msg.sender === 'user'
-                    ? 'bg-accent text-white rounded-tr-sm'
-                    : 'bg-secondary/40 border border-border/40 text-white/90 rounded-tl-sm'
+                    ? 'bg-[#7C3AED] text-white rounded-tr-xs shadow-lg shadow-[#7C3AED]/25 font-medium'
+                    : 'bg-[#080B14] border border-white/10 text-[#F8FAFC]/90 rounded-tl-xs shadow-md'
                 }`}>
                   {msg.text}
                 </div>
 
                 {msg.sender === 'user' && (
-                  <div className="w-8 h-8 rounded-lg bg-highlight flex items-center justify-center text-black shrink-0 text-sm font-bold">
-                    <User size={16} />
+                  <div className="w-9 h-9 rounded-xl bg-[#06B6D4] flex items-center justify-center text-[#080B14] shrink-0 font-bold shadow-md">
+                    <User size={18} />
                   </div>
                 )}
               </motion.div>
@@ -131,12 +132,12 @@ export default function Coach() {
 
             {isTyping && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-4 items-start">
-                <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center text-white shrink-0 text-sm font-bold">
-                  <Bot size={16} />
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#7C3AED] to-[#06B6D4] flex items-center justify-center text-white shrink-0 shadow-md">
+                  <Bot size={18} />
                 </div>
-                <div className="p-4 rounded-2xl bg-secondary/40 border border-border/40 text-muted rounded-tl-sm flex items-center gap-1.5">
-                  Coach thinking
-                  <span className="flex gap-0.5"><span className="animate-bounce font-extrabold">.</span><span className="animate-bounce font-extrabold" style={{animationDelay: '100ms'}}>.</span><span className="animate-bounce font-extrabold" style={{animationDelay: '200ms'}}>.</span></span>
+                <div className="p-4 rounded-2xl bg-[#080B14] border border-white/10 text-[#94A3B8] rounded-tl-xs flex items-center gap-2 text-xs font-semibold">
+                  AI Coach is compiling advice
+                  <span className="flex gap-1"><span className="animate-bounce font-extrabold text-[#06B6D4]">.</span><span className="animate-bounce font-extrabold text-[#06B6D4]" style={{animationDelay: '150ms'}}>.</span><span className="animate-bounce font-extrabold text-[#06B6D4]" style={{animationDelay: '300ms'}}>.</span></span>
                 </div>
               </motion.div>
             )}
@@ -145,7 +146,7 @@ export default function Coach() {
         </div>
 
         {/* Quick suggestions */}
-        <div className="p-3 bg-secondary/10 border-t border-border/40 flex flex-wrap gap-2">
+        <div className="p-3 bg-[#080B14]/60 border-t border-white/10 flex flex-wrap gap-2">
           {[
             "Explain database sharding",
             "What is CAP Theorem?",
@@ -154,7 +155,7 @@ export default function Coach() {
             <button 
               key={suggest} 
               onClick={() => { setInputValue(suggest); }}
-              className="text-xs px-3 py-1.5 rounded-full border border-border/60 bg-white/5 text-muted hover:text-white hover:border-accent hover:bg-accent/10 transition-all font-medium"
+              className="text-xs px-3.5 py-1.5 rounded-full border border-white/10 bg-[#111827] text-[#94A3B8] hover:text-[#F8FAFC] hover:border-[#06B6D4]/40 hover:bg-[#7C3AED]/15 transition-all font-semibold cursor-pointer"
             >
               {suggest}
             </button>
@@ -162,16 +163,16 @@ export default function Coach() {
         </div>
 
         {/* Message Input Box */}
-        <div className="p-4 border-t border-border/50 bg-background/50 flex gap-2">
+        <div className="p-4 border-t border-white/10 bg-[#080B14] flex gap-3">
           <input
             type="text"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') handleSend(); }}
-            placeholder="Ask the coach for scaling tips or behavioral STAR frameworks..."
-            className="flex-1 bg-secondary/50 border border-border rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-accent transition-all placeholder:text-muted"
+            placeholder="Ask the coach for scaling tips or STAR frameworks..."
+            className="flex-1 bg-[#111827] border border-white/15 rounded-xl px-4 py-3 text-sm text-[#F8FAFC] focus:outline-none focus:border-[#7C3AED] transition-all placeholder:text-[#94A3B8]"
           />
-          <Button onClick={handleSend} size="sm" className="w-12 h-12 p-0 flex items-center justify-center shrink-0">
+          <Button onClick={handleSend} glow size="sm" className="w-12 h-12 p-0 flex items-center justify-center shrink-0">
             <Send size={18} />
           </Button>
         </div>
@@ -180,3 +181,4 @@ export default function Coach() {
     </div>
   );
 }
+

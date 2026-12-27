@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Play, UserCircle, Briefcase, BrainCircuit, ChevronDown } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 
 const TARGET_ROLES = [
@@ -71,49 +71,51 @@ const TARGET_ROLES = [
 
 export default function SetupInterview() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const state = location.state as { company?: string; role?: string } | null;
 
-  const [role, setRole] = useState(TARGET_ROLES[0]);
+  const [role, setRole] = useState(state?.role || TARGET_ROLES[0]);
   const [isRoleDropdownOpen, setIsRoleDropdownOpen] = useState(false);
-  const [company, setCompany] = useState('');
+  const [company, setCompany] = useState(state?.company || '');
   const [interviewType, setInterviewType] = useState('Technical / System Design');
   const [persona, setPersona] = useState('Sarah');
   const [enableMemory, setEnableMemory] = useState(true);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Redirect to the mock live interview cockpit
     navigate('/dashboard/interview', {
       state: { role, company, interviewType, persona, enableMemory }
     });
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-4xl mx-auto space-y-8 text-[#F8FAFC]">
       
       <div>
-        <h1 className="text-3xl font-display font-bold">Configure Mock Interview</h1>
-        <p className="text-muted mt-2">Tailor the AI Interviewer to match your upcoming job application.</p>
+        <h1 className="text-3xl font-display font-extrabold text-[#F8FAFC]">Configure Mock Interview</h1>
+        <p className="text-[#94A3B8] mt-1 text-sm">Tailor the AI Interviewer to match your target role and company requirements.</p>
       </div>
 
       <form className="space-y-6" onSubmit={handleSubmit}>
         
-        <Card className="space-y-6">
-          <div className="flex items-center gap-2 pb-4 border-b border-border/50">
-            <Briefcase className="text-accent" />
-            <h2 className="text-xl font-bold">Role & Details</h2>
+        <Card className="space-y-6 bg-[#111827] border border-white/10 shadow-xl">
+          <div className="flex items-center gap-3 pb-4 border-b border-white/10">
+            <div className="w-9 h-9 rounded-xl bg-[#7C3AED]/20 border border-[#7C3AED]/40 flex items-center justify-center text-[#06B6D4]">
+              <Briefcase size={20} />
+            </div>
+            <h2 className="text-xl font-bold font-display text-[#F8FAFC]">Role & Target Details</h2>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2 relative">
-              <label className="text-sm font-medium text-white/80">Target Role</label>
+              <label className="text-xs font-bold text-[#94A3B8] uppercase tracking-wider">Target Role</label>
               
-              {/* Custom Dropdown to force downward opening */}
               <div 
                 onClick={() => setIsRoleDropdownOpen(!isRoleDropdownOpen)}
-                className="w-full bg-[#1A1A24] border border-border rounded-lg px-4 py-3 text-white flex justify-between items-center cursor-pointer focus:outline-none focus:border-accent transition-all"
+                className="w-full bg-[#080B14] border border-white/15 rounded-xl px-4 py-3 text-[#F8FAFC] flex justify-between items-center cursor-pointer focus:outline-none focus:border-[#7C3AED] transition-all"
               >
-                <span>{role}</span>
-                <ChevronDown size={18} className={`text-muted transition-transform ${isRoleDropdownOpen ? 'rotate-180' : ''}`} />
+                <span className="font-semibold text-sm">{role}</span>
+                <ChevronDown size={18} className={`text-[#94A3B8] transition-transform ${isRoleDropdownOpen ? 'rotate-180' : ''}`} />
               </div>
 
               {isRoleDropdownOpen && (
@@ -122,7 +124,7 @@ export default function SetupInterview() {
                     className="fixed inset-0 z-40" 
                     onClick={() => setIsRoleDropdownOpen(false)} 
                   />
-                  <div className="absolute top-full left-0 mt-2 w-full bg-[#1A1A24] border border-border rounded-lg max-h-64 overflow-y-auto z-50 shadow-xl">
+                  <div className="absolute top-full left-0 mt-2 w-full bg-[#080B14] border border-[#7C3AED]/30 rounded-xl max-h-64 overflow-y-auto z-50 shadow-2xl">
                     {TARGET_ROLES.map(r => (
                       <div 
                         key={r}
@@ -130,8 +132,8 @@ export default function SetupInterview() {
                           setRole(r);
                           setIsRoleDropdownOpen(false);
                         }}
-                        className={`px-4 py-2.5 cursor-pointer hover:bg-accent/10 transition-colors ${
-                          role === r ? 'text-accent bg-accent/5 font-medium' : 'text-white/90'
+                        className={`px-4 py-2.5 cursor-pointer text-sm font-semibold transition-colors ${
+                          role === r ? 'text-[#06B6D4] bg-[#7C3AED]/15' : 'text-[#F8FAFC]/90 hover:bg-white/5'
                         }`}
                       >
                         {r}
@@ -142,19 +144,19 @@ export default function SetupInterview() {
               )}
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-white/80">Target Company (Optional)</label>
+              <label className="text-xs font-bold text-[#94A3B8] uppercase tracking-wider">Target Company (Optional)</label>
               <input 
                 type="text" 
-                placeholder="e.g. Stripe, Google" 
+                placeholder="e.g. Stripe, Google, Vercel" 
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                className="w-full bg-secondary/50 border border-border rounded-lg px-4 py-3 text-white focus:outline-none focus:border-accent transition-all" 
+                className="w-full bg-[#080B14] border border-white/15 rounded-xl px-4 py-3 text-sm text-[#F8FAFC] focus:outline-none focus:border-[#7C3AED] transition-all placeholder:text-[#94A3B8]" 
               />
             </div>
           </div>
 
           <div className="space-y-3">
-            <label className="text-sm font-medium text-white/80">Interview Type</label>
+            <label className="text-xs font-bold text-[#94A3B8] uppercase tracking-wider">Interview Format</label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {['Behavioral (STAR)', 'Technical / System Design', 'Mixed'].map((type) => (
                 <div 
@@ -162,105 +164,106 @@ export default function SetupInterview() {
                   onClick={() => setInterviewType(type)}
                   className={`p-4 rounded-xl border cursor-pointer transition-all ${
                     interviewType === type 
-                      ? 'bg-accent/20 border-accent text-white' 
-                      : 'bg-secondary/30 border-border/50 text-muted hover:border-white/20'
+                      ? 'bg-[#7C3AED]/20 border-[#7C3AED] text-[#F8FAFC] shadow-lg shadow-[#7C3AED]/15 font-bold' 
+                      : 'bg-[#080B14] border-white/10 text-[#94A3B8] hover:border-white/25 hover:text-[#F8FAFC]'
                   }`}
                 >
-                  <p className="font-medium text-center text-sm">{type}</p>
+                  <p className="text-center text-xs tracking-wide">{type}</p>
                 </div>
               ))}
             </div>
 
-            {/* Dynamic Type Description */}
             <motion.div 
               key={interviewType}
               initial={{ opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-3 p-3.5 bg-secondary/20 border border-border/30 rounded-xl text-xs text-muted leading-relaxed"
+              className="mt-3 p-4 bg-[#080B14] border border-white/10 rounded-xl text-xs text-[#94A3B8] leading-relaxed"
             >
               {interviewType === 'Behavioral (STAR)' && (
-                <p>💬 <strong className="text-white">Behavioral Mode:</strong> Evaluates your soft skills, leadership achievements, conflict resolution strategies, and communication effectiveness parsed against the STAR (Situation, Task, Action, Result) methodology.</p>
+                <p>💬 <strong className="text-[#F8FAFC]">Behavioral Mode:</strong> Evaluates soft skills, leadership achievements, conflict resolution strategies, and communication effectiveness parsed against the STAR framework.</p>
               )}
               {interviewType === 'Technical / System Design' && (
-                <p>🏗️ <strong className="text-white">System Design Mode:</strong> Examines horizontal scalability, caching strategies, database partitioning, API protocol trade-offs, and microservice architectures matching modern backend standards.</p>
+                <p>🏗️ <strong className="text-[#F8FAFC]">System Design Mode:</strong> Examines horizontal scalability, caching strategies, database partitioning, API protocol trade-offs, and distributed architectures.</p>
               )}
               {interviewType === 'Mixed' && (
-                <p>⚡ <strong className="text-white">Hybrid Mode:</strong> Evaluates your profile across a balanced layout of peer-level soft skill scenarios and rigorous architectural whiteboard discussions.</p>
+                <p>⚡ <strong className="text-[#F8FAFC]">Hybrid Mode:</strong> Evaluates your profile across a balanced layout of peer-level soft skill scenarios and rigorous architectural whiteboard discussions.</p>
               )}
             </motion.div>
           </div>
         </Card>
 
-        <Card className="space-y-6">
-          <div className="flex items-center gap-2 pb-4 border-b border-border/50">
-            <UserCircle className="text-highlight" />
-            <h2 className="text-xl font-bold">AI Persona</h2>
+        <Card className="space-y-6 bg-[#111827] border border-white/10 shadow-xl">
+          <div className="flex items-center gap-3 pb-4 border-b border-white/10">
+            <div className="w-9 h-9 rounded-xl bg-[#06B6D4]/20 border border-[#06B6D4]/40 flex items-center justify-center text-[#06B6D4]">
+              <UserCircle size={20} />
+            </div>
+            <h2 className="text-xl font-bold font-display text-[#F8FAFC]">AI Interviewer Persona</h2>
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div 
               onClick={() => setPersona('Sarah')}
-              className={`p-4 rounded-xl border cursor-pointer transition-all relative overflow-hidden ${
+              className={`p-4 rounded-2xl border cursor-pointer transition-all relative overflow-hidden ${
                 persona === 'Sarah'
-                  ? 'border-accent bg-accent/10 text-white'
-                  : 'border-border/50 bg-secondary/30 text-muted hover:border-white/20'
+                  ? 'border-[#7C3AED] bg-[#7C3AED]/15 text-[#F8FAFC] shadow-lg shadow-[#7C3AED]/15'
+                  : 'border-white/10 bg-[#080B14] text-[#94A3B8] hover:border-white/20'
               }`}
             >
               {persona === 'Sarah' && (
-                <div className="absolute top-2 right-2 w-3 h-3 bg-success rounded-full animate-pulse" />
+                <div className="absolute top-3 right-3 w-2.5 h-2.5 bg-[#10B981] rounded-full animate-ping" />
               )}
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-xl">🤖</div>
+                <div className="w-10 h-10 rounded-xl bg-[#080B14] border border-white/10 flex items-center justify-center text-xl shadow-md">🤖</div>
                 <div>
-                  <h4 className="font-bold">Sarah</h4>
-                  <p className="text-xs text-muted">Strict & Analytical</p>
+                  <h4 className="font-bold text-sm text-[#F8FAFC]">Sarah</h4>
+                  <p className="text-xs text-[#94A3B8]">Strict & Analytical Senior Staff</p>
                 </div>
               </div>
-              <p className="text-sm text-white/70">Focuses heavily on edge cases, scaling issues, and presses for detailed technical explanations.</p>
+              <p className="text-xs text-[#94A3B8] leading-relaxed">Focuses heavily on edge cases, scaling bottlenecks, and presses for deep technical trade-off justifications.</p>
             </div>
             
             <div 
               onClick={() => setPersona('David')}
-              className={`p-4 rounded-xl border cursor-pointer transition-all relative overflow-hidden ${
+              className={`p-4 rounded-2xl border cursor-pointer transition-all relative overflow-hidden ${
                 persona === 'David'
-                  ? 'border-accent bg-accent/10 text-white'
-                  : 'border-border/50 bg-secondary/30 text-muted hover:border-white/20'
+                  ? 'border-[#7C3AED] bg-[#7C3AED]/15 text-[#F8FAFC] shadow-lg shadow-[#7C3AED]/15'
+                  : 'border-white/10 bg-[#080B14] text-[#94A3B8] hover:border-white/20'
               }`}
             >
               {persona === 'David' && (
-                <div className="absolute top-2 right-2 w-3 h-3 bg-success rounded-full animate-pulse" />
+                <div className="absolute top-3 right-3 w-2.5 h-2.5 bg-[#10B981] rounded-full animate-ping" />
               )}
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-xl">🤓</div>
+                <div className="w-10 h-10 rounded-xl bg-[#080B14] border border-white/10 flex items-center justify-center text-xl shadow-md">🤓</div>
                 <div>
-                  <h4 className="font-bold">David</h4>
-                  <p className="text-xs text-muted">Friendly & Collaborative</p>
+                  <h4 className="font-bold text-sm text-[#F8FAFC]">David</h4>
+                  <p className="text-xs text-[#94A3B8]">Collaborative Engineering Lead</p>
                 </div>
               </div>
-              <p className="text-sm text-white/70">Acts like a peer engineer. Expects you to brainstorm solutions together and explain trade-offs.</p>
+              <p className="text-xs text-[#94A3B8] leading-relaxed">Acts like a collaborative peer. Expects key trade-off discussions, STAR structure, and clear system boundaries.</p>
             </div>
           </div>
         </Card>
 
-        <Card className="space-y-4 bg-secondary/20">
+        <Card className="space-y-4 bg-[#111827] border border-white/10">
           <div className="flex items-center gap-2">
-            <BrainCircuit className="text-success" />
-            <h3 className="font-bold">Memory & Context</h3>
+            <BrainCircuit className="text-[#10B981]" />
+            <h3 className="font-bold text-sm text-[#F8FAFC]">Adaptive Memory & Resume Context</h3>
           </div>
-          <label className="flex items-center gap-3 cursor-pointer">
+          <label className="flex items-center gap-3 cursor-pointer select-none">
             <input 
               type="checkbox" 
               checked={enableMemory} 
               onChange={(e) => setEnableMemory(e.target.checked)}
-              className="w-5 h-5 rounded border-border bg-secondary accent-accent" 
+              className="w-5 h-5 rounded border-white/20 bg-[#080B14] accent-[#7C3AED]" 
             />
-            <span className="text-sm text-white/80">Enable AI Memory (Incorporate your previous feedback and resume into this session)</span>
+            <span className="text-xs text-[#94A3B8] font-medium">Enable AI Memory (Incorporate past interview weak areas & parsed resume skills into this session)</span>
           </label>
         </Card>
 
         <div className="flex justify-end pt-4">
-          <Button type="submit" size="lg" className="w-full sm:w-auto gap-2 shadow-accent/25 hover:shadow-accent/40">
-            <Play size={20} fill="currentColor" /> Launch Interview Session
+          <Button type="submit" size="lg" glow className="w-full sm:w-auto gap-2.5 font-bold text-sm shadow-xl shadow-[#7C3AED]/30">
+            <Play size={18} fill="currentColor" /> Launch Interview Session
           </Button>
         </div>
 
@@ -268,3 +271,4 @@ export default function SetupInterview() {
     </div>
   );
 }
+

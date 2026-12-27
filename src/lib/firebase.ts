@@ -16,7 +16,14 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID
 };
 
-console.log("Firebase initialized with project:", firebaseConfig.projectId, "API Key prefix:", firebaseConfig.apiKey?.substring(0, 8));
+console.log("Firebase Config Status:", {
+  hasApiKey: Boolean(firebaseConfig.apiKey),
+  hasAuthDomain: Boolean(firebaseConfig.authDomain),
+  hasProjectId: Boolean(firebaseConfig.projectId),
+  projectId: firebaseConfig.projectId || "(missing)",
+  hasStorageBucket: Boolean(firebaseConfig.storageBucket),
+  hasAppId: Boolean(firebaseConfig.appId)
+});
 
 // Initialize Firebase (safely checks if already initialized for HMR)
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
